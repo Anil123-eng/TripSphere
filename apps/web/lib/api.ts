@@ -1,3 +1,1 @@
-import { createClient } from './client';
-
-export const api = createClient();
+export { getJson, postJson, delJson, ENDPOINTS } from './client';

@@ -36,8 +36,9 @@ export default function BookingPage() {
     },
   });
 
-  const available = (availability as any)?.data?.available ?? false;
-  const maxUnits = (availability as any)?.data?.max_units ?? 0;
+  const availabilityData = (availability as any)?.data;
+  const available = Boolean(availabilityData?.available);
+  const maxUnits = Number(availabilityData?.max_units ?? 0);
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
@@ -68,7 +69,7 @@ export default function BookingPage() {
             value={guests}
             onChange={(e) => setGuests(e.target.value)}
           />
-          {availability && (
+          {availabilityData && (
             <div className="text-sm">
               {available ? (
                 <p className="text-green-700">Available · up to {maxUnits} unit{maxUnits !== 1 ? 's' : ''}</p>

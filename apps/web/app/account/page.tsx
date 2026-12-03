@@ -90,7 +90,7 @@ export default function AccountPage() {
                   {r.status === 'confirmed' && (
                     <button
                       onClick={() =>
-                        cancelReservation.mutateAsync(r.id).then(() => setReservations(reservations.map((x) => (x.id === r.id ? { ...x, status: 'cancelled' } : x)))))
+                        cancelReservation.mutateAsync(r.id).then(() => setReservations(reservations.map((x) => (x.id === r.id ? { ...x, status: 'cancelled' } : x))))
                       }
                       className="text-xs text-slate-600 underline hover:text-red-700"
                     >
