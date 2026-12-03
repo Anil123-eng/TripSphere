@@ -1,0 +1,249 @@
+{
+  "info": {
+    "name": "TripSphere API",
+    "description": "Postman collection for TripSphere Booking API (Express + PostgreSQL). Base URL: http://localhost:4000/api/v1",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "1.0.0"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:4000/api/v1" },
+    { "key": "access_token", "value": "" },
+    { "key": "hold_id", "value": "" },
+    { "key": "reservation_id", "value": "" },
+    { "key": "room_type_id", "value": "" },
+    { "key": "property_id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register traveler",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/public/auth/register",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"traveler@example.com\",\n  \"password\": \"password\",\n  \"first_name\": \"Jane\",\n  \"last_name\": \"Doe\"\n}" }
+          },
+          "response": []
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/public/auth/login",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"traveler@example.com\",\n  \"password\": \"password\"\n}" }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  pm.variables.set('access_token', pm.response.json().data.access_token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Me (authenticated)",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/auth/me",
+            "header": [ { "key": "Authorization", "value": "Bearer {{access_token}}" } ]
+          }
+        },
+        {
+          "name": "Refresh token",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/public/auth/refresh",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ]
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/auth/logout",
+            "header": [ { "key": "Authorization", "value": "Bearer {{access_token}}" } ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Properties",
+      "item": [
+        {
+          "name": "List properties",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/properties",
+            "header": [ { "key": "Authorization", "value": "Bearer {{access_token}}" } ]
+          }
+        },
+        {
+          "name": "Get property",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/properties/{{property_id}}",
+            "header": [ { "key": "Authorization", "value": "Bearer {{access_token}}" } ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Inventory & Holds",
+      "item": [
+        {
+          "name": "Create hold",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/holds",
+            "header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{access_token}}" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"room_type_id\": \"{{room_type_id}}\",\n  \"check_in_date\": \"2026-12-05\",\n  \"check_out_date\": \"2026-12-07\"\n}" }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.variables.set('hold_id', pm.response.json().data.hold.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Expire holds",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/holds/expire",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reservations",
+      "item": [
+        {
+          "name": "Create reservation from hold",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/reservations",
+            "header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{access_token}}" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"hold_id\": \"{{hold_id}}\"\n}" }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.variables.set('reservation_id', pm.response.json().data.reservation.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "List my reservations",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/reservations",
+            "header": [ { "key": "Authorization", "value": "Bearer {{access_token}}" } ]
+          }
+        },
+        {
+          "name": "Get reservation",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/reservations/{{reservation_id}}",
+            "header": [ { "key": "Authorization", "value": "Bearer {{access_token}}" } ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Payments",
+      "item": [
+        {
+          "name": "Pay for reservation",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/payments",
+            "header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{access_token}}" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"reservation_id\": \"{{reservation_id}}\",\n  \"amount\": 250.00,\n  \"currency\": \"USD\"\n}" }
+          }
+        },
+        {
+          "name": "Get payment",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/payments/{{reservation_id}}",
+            "header": [ { "key": "Authorization", "value": "Bearer {{access_token}}" } ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cancellations",
+      "item": [
+        {
+          "name": "Cancel reservation",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/cancellations",
+            "header": [ { "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{access_token}}" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"reservation_id\": \"{{reservation_id}}\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Search",
+      "item": [
+        {
+          "name": "Search properties",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/search?destination=Malibu&check_in=2026-12-05&check_out=2026-12-07&guests=2",
+            "header": [ { "key": "Authorization", "value": "Bearer {{access_token}}" } ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sandbox Payments",
+      "item": [
+        {
+          "name": "Create payment intent",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/sandbox/payment-intent",
+            "header": [ { "key": "Content-Type", "value": "application/json" } ],
+            "body": { "mode": "raw", "raw": "{\n  \"amount\": 250.00,\n  \"currency\": \"USD\",\n  \"reservation_id\": \"{{reservation_id}}\"\n}" }
+          }
+        },
+        {
+          "name": "Capture payment intent",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/sandbox/payment-intent/{{hold_id}}/capture",
+            "header": [ { "key": "x-api-key", "value": "test_sk_replace_me" }, { "key": "x-simulate-failure", "value": "false" } ]
+          }
+        }
+      ]
+    }
+  ]
+}

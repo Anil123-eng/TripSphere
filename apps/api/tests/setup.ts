@@ -4,7 +4,9 @@ import { Pool } from 'pg';
 import bcrypt from 'bcryptjs';
 
 // Force the test database before any app module loads the pool
-process.env.DATABASE_URL = process.env.PG_TEST_DATABASE ?? process.env.DATABASE_URL.replace(
+const defaultDbUrl = 'postgresql://tripsphere:tripsphere_dev_password@localhost:5434/tripsphere';
+process.env.DATABASE_URL = process.env.PG_TEST_DATABASE ?? process.env.DATABASE_URL ?? defaultDbUrl;
+process.env.DATABASE_URL = process.env.DATABASE_URL.replace(
   /\/tripsphere($|\?)/,
   '/tripsphere_test$1'
 );

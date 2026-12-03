@@ -161,7 +161,7 @@ async function pricingClientSandboxCapture(
         timeout: 5000
       }
     );
-    return response.data;
+    return response.data.data;
   } catch {
     // Sandbox unavailable: default to succeeded unless failure is simulated
     if (simulateFailure) {
