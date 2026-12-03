@@ -1,0 +1,6 @@
+{
+  "name": "@tripsphere/pricing",
+  "private": true,
+  "description": "TripSphere pricing engine (Python, FastAPI, Pydantic, Decimal)",
+  "version": "1.0.0"
+}

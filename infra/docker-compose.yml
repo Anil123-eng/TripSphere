@@ -1,0 +1,125 @@
+version: "3.8"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: tripsphere
+      POSTGRES_PASSWORD: tripsphere_dev_password
+      POSTGRES_DB: tripsphere
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infra/postgres/migrations:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tripsphere -d tripsphere"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6381:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  pricing:
+    build:
+      context: ..
+      dockerfile: apps/pricing/Dockerfile
+    ports:
+      - "8001:8001"
+    environment:
+      - LOG_LEVEL=info
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 10
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  search:
+    build:
+      context: ..
+      dockerfile: apps/search/Dockerfile
+    ports:
+      - "8002:8002"
+    environment:
+      - LOG_LEVEL=info
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8002/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 10
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  api:
+    build:
+      context: ..
+      dockerfile: apps/api/Dockerfile
+    ports:
+      - "4000:4000"
+    environment:
+      - NODE_ENV=production
+      - PORT=4000
+      - DATABASE_URL=postgresql://tripsphere:tripsphere_dev_password@postgres:5432/tripsphere
+      - REDIS_URL=redis://redis:6379
+      - JWT_ACCESS_SECRET=${JWT_ACCESS_SECRET:-dev-access-secret-do-not-use-in-production-32bytes}
+      - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET:-dev-refresh-secret-do-not-use-in-production-32bytes}
+      - BCRYPT_SALT_ROUNDS=12
+      - SESSION_COOKIE_SECURE=false
+      - SESSION_COOKIE_SAME_SITE=lax
+      - PRICING_SERVICE_URL=http://pricing:8001
+      - SEARCH_SERVICE_URL=http://search:8002
+      - PAYMENT_SANDBOX_BASE_URL=http://api:4000/api/v1/sandbox
+      - PAYMENT_SANDBOX_API_KEY=test_sk_replace_me
+      - PAYMENT_WEBHOOK_SECRET=whsec_replace_me
+      - SMTP_HOST=mailhog
+      - SMTP_PORT=1025
+      - EMAIL_FROM=no-reply@tripsphere.local
+      - LOG_LEVEL=info
+      - LOG_FORMAT=json
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      pricing:
+        condition: service_healthy
+      search:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ..
+      dockerfile: apps/web/Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - API_BASE_URL=http://api:4000
+      - WEB_URL=http://localhost:3000
+    depends_on:
+      api:
+        condition: service_healthy
+
+  mailhog:
+    image: mailhog/mailhog:latest
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+volumes:
+  postgres_data:
+  redis_data:

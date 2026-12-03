@@ -1,0 +1,6 @@
+{
+  "name": "@tripsphere/search",
+  "private": true,
+  "description": "TripSphere search & recommendation service (Python, FastAPI)",
+  "version": "1.0.0"
+}
