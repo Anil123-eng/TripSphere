@@ -1,0 +1,427 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "TripSphere API",
+    "version": "1.0.0",
+    "description": "Travel Search, Hotel Inventory & Reservation Platform API",
+    "contact": {
+      "name": "TripSphere Platform Team",
+      "email": "support@tripsphere.example"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:4000",
+      "description": "Local development server"
+    },
+    {
+      "url": "https://api.tripsphere.example",
+      "description": "Production API"
+    }
+  ],
+  "tags": [
+    { "name": "Auth", "description": "Authentication and authorization" },
+    { "name": "Properties", "description": "Property listings and management" },
+    { "name": "Inventory", "description": "Room availability and inventory" },
+    { "name": "Holds", "description": "Inventory holds" },
+    { "name": "Reservations", "description": "Booking reservations" },
+    { "name": "Payments", "description": "Sandbox payments" },
+    { "name": "Cancellations", "description": "Reservation cancellations" },
+    { "name": "Refunds", "description": "Payment refunds" },
+    { "name": "Guests", "description": "Guest management" },
+    { "name": "Itinerary", "description": "Travel itinerary" },
+    { "name": "Notifications", "description": "Notifications" },
+    { "name": "Search", "description": "Property search" },
+    { "name": "Pricing", "description": "Rate calculation" }
+  ],
+  "paths": {
+    "/api/v1/public/auth/register": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Register a new traveler account",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "password"],
+                "properties": {
+                  "email": { "type": "string", "format": "email" },
+                  "password": { "type": "string", "minLength": 8 },
+                  "role": { "type": "string", "enum": ["traveler", "property_manager", "booking_support_agent", "platform_administrator"] }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "User registered" },
+          "400": { "description": "Validation error" },
+          "409": { "description": "Email already registered" }
+        }
+      }
+    },
+    "/api/v1/public/auth/login": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Authenticate and receive access + refresh tokens",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["email", "password"],
+                "properties": {
+                  "email": { "type": "string", "format": "email" },
+                  "password": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Login successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "access_token": { "type": "string" },
+                    "refresh_token": { "type": "string" }
+                  }
+                }
+              }
+            }
+          },
+          "401": { "description": "Invalid credentials" }
+        }
+      }
+    },
+    "/api/v1/properties": {
+      "get": {
+        "tags": ["Properties"],
+        "summary": "List properties with filters",
+        "parameters": [
+          { "name": "city", "in": "query", "schema": { "type": "string" } },
+          { "name": "min_price", "in": "query", "schema": { "type": "number" } },
+          { "name": "max_price", "in": "query", "schema": { "type": "number" } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 20 } }
+        ],
+        "responses": { "200": { "description": "Properties list" } }
+      },
+      "post": {
+        "tags": ["Properties"],
+        "summary": "Create a property (property manager / admin)",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name", "slug", "city", "country"],
+                "properties": {
+                  "name": { "type": "string" },
+                  "slug": { "type": "string" },
+                  "city": { "type": "string" },
+                  "country": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Property created" }, "403": { "description": "Forbidden" } }
+      }
+    },
+    "/api/v1/properties/{id}": {
+      "get": {
+        "tags": ["Properties"],
+        "summary": "Get property details",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+        "responses": { "200": { "description": "Property details" }, "404": { "description": "Not found" } }
+      }
+    },
+    "/api/v1/inventory": {
+      "get": {
+        "tags": ["Inventory"],
+        "summary": "Check availability for room type and dates",
+        "parameters": [
+          { "name": "room_type_id", "in": "query", "required": true, "schema": { "type": "string", "format": "uuid" } },
+          { "name": "check_in_date", "in": "query", "required": true, "schema": { "type": "string", "format": "date" } },
+          { "name": "check_out_date", "in": "query", "required": true, "schema": { "type": "string", "format": "date" } }
+        ],
+        "responses": { "200": { "description": "Availability" } }
+      }
+    },
+    "/api/v1/holds": {
+      "post": {
+        "tags": ["Holds"],
+        "summary": "Create an inventory hold",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["room_type_id", "check_in_date", "check_out_date"],
+                "properties": {
+                  "room_type_id": { "type": "string", "format": "uuid" },
+                  "check_in_date": { "type": "string", "format": "date" },
+                  "check_out_date": { "type": "string", "format": "date" },
+                  "idempotency-key": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Hold created" },
+          "409": { "description": "Overlap or insufficient inventory" },
+          "401": { "description": "Unauthorized" }
+        }
+      }
+    },
+    "/api/v1/reservations": {
+      "post": {
+        "tags": ["Reservations"],
+        "summary": "Create a reservation from a hold",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "hold_id": { "type": "string", "format": "uuid" },
+                  "room_type_id": { "type": "string", "format": "uuid" },
+                  "check_in_date": { "type": "string", "format": "date" },
+                  "check_out_date": { "type": "string", "format": "date" },
+                  "guest_count": { "type": "integer" },
+                  "rate_plan_id": { "type": "string", "format": "uuid" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Reservation created" }, "409": { "description": "Inventory conflict" } }
+      },
+      "get": {
+        "tags": ["Reservations"],
+        "summary": "List reservations for authenticated traveler",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Reservations list" } }
+      }
+    },
+    "/api/v1/reservations/{id}": {
+      "get": {
+        "tags": ["Reservations"],
+        "summary": "Get reservation by ID",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+        "responses": { "200": { "description": "Reservation details" }, "403": { "description": "Forbidden" }, "404": { "description": "Not found" } }
+      }
+    },
+    "/api/v1/payments": {
+      "post": {
+        "tags": ["Payments"],
+        "summary": "Process a sandbox payment for a reservation",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["reservation_id", "amount", "currency"],
+                "properties": {
+                  "reservation_id": { "type": "string", "format": "uuid" },
+                  "amount": { "type": "number" },
+                  "currency": { "type": "string" },
+                  "payment_method": { "type": "string" },
+                  "idempotency-key": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Payment processed" },
+          "400": { "description": "Validation or business error" },
+          "401": { "description": "Unauthorized" }
+        }
+      }
+    },
+    "/api/v1/payments/{id}": {
+      "get": {
+        "tags": ["Payments"],
+        "summary": "Get payment by ID",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+        "responses": { "200": { "description": "Payment details" } }
+      }
+    },
+    "/api/v1/cancellations": {
+      "post": {
+        "tags": ["Cancellations"],
+        "summary": "Cancel a reservation",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["reservation_id"],
+                "properties": { "reservation_id": { "type": "string", "format": "uuid" } }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Reservation cancelled" }, "400": { "description": "Already cancelled or not cancellable" } }
+      }
+    },
+    "/api/v1/refunds": {
+      "post": {
+        "tags": ["Refunds"],
+        "summary": "Issue a refund for a payment",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["payment_id", "amount"],
+                "properties": {
+                  "payment_id": { "type": "string", "format": "uuid" },
+                  "amount": { "type": "number" },
+                  "reason": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Refund issued" } }
+      }
+    },
+    "/api/v1/guests": {
+      "post": {
+        "tags": ["Guests"],
+        "summary": "Add guests to a reservation",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "201": { "description": "Guests added" } }
+      }
+    },
+    "/api/v1/itinerary/{reservation_id}": {
+      "get": {
+        "tags": ["Itinerary"],
+        "summary": "Get itinerary for a reservation",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [{ "name": "reservation_id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }],
+        "responses": { "200": { "description": "Itinerary details" } }
+      }
+    },
+    "/api/v1/notifications": {
+      "get": {
+        "tags": ["Notifications"],
+        "summary": "List notifications for authenticated user",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Notifications list" } }
+      }
+    },
+    "/api/v1/search/properties": {
+      "get": {
+        "tags": ["Search"],
+        "summary": "Search properties via FastAPI search service",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "destination", "in": "query", "schema": { "type": "string" } },
+          { "name": "check_in", "in": "query", "schema": { "type": "string", "format": "date" } },
+          { "name": "check_out", "in": "query", "schema": { "type": "string", "format": "date" } },
+          { "name": "guests", "in": "query", "schema": { "type": "integer" } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 20 } }
+        ],
+        "responses": { "200": { "description": "Search results" } }
+      }
+    },
+    "/api/v1/pricing/calculate": {
+      "post": {
+        "tags": ["Pricing"],
+        "summary": "Calculate price for a stay",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["room_type_id", "check_in", "check_out"],
+                "properties": {
+                  "room_type_id": { "type": "string", "format": "uuid" },
+                  "check_in": { "type": "string", "format": "date" },
+                  "check_out": { "type": "string", "format": "date" },
+                  "rate_plan_id": { "type": "string", "format": "uuid" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Price calculation" } }
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": ["System"],
+        "summary": "Health check",
+        "responses": { "200": { "description": "Service healthy" } }
+      }
+    },
+    "/ready": {
+      "get": {
+        "tags": ["System"],
+        "summary": "Readiness check",
+        "responses": { "200": { "description": "Service ready" } }
+      }
+    },
+    "/openapi.json": {
+      "get": {
+        "tags": ["System"],
+        "summary": "OpenAPI specification",
+        "responses": { "200": { "description": "OpenAPI JSON" } }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "JWT access token obtained from /auth/login"
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": { "type": "string" },
+              "message": { "type": "string" },
+              "request_id": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "security": [{ "bearerAuth": [] }]
+}
