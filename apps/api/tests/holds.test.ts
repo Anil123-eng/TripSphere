@@ -152,4 +152,46 @@ describe('Holds', () => {
     );
     expect(Number(inventory.rows[0].available_units)).toBe(2);
   });
+
+  it('expired holds release inventory back to available pool', async () => {
+    const { roomType } = await seedBaseData();
+    const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+    const dayAfter = new Date(Date.now() + 172800000).toISOString().slice(0, 10);
+
+    const agent = await travelerAgent(server);
+    const created = await agent.post('/api/v1/holds').send({
+      room_type_id: roomType.id,
+      check_in_date: tomorrow,
+      check_out_date: dayAfter,
+    });
+    const holdId = created.body.data.hold.id;
+
+    // Manually expire the hold by setting expires_at to the past
+    await testPool.query(
+      `UPDATE inventory_holds SET expires_at = $1 WHERE id = $2`,
+      [new Date(Date.now() - 86400000).toISOString(), holdId]
+    );
+
+    const before = await testPool.query(
+      'SELECT available_units FROM inventory WHERE room_type_id = $1 AND date = $2',
+      [roomType.id, tomorrow]
+    );
+    expect(Number(before.rows[0].available_units)).toBe(1);
+
+    const expired = await agent.post('/api/v1/holds/expire');
+    expect(expired.status).toBe(200);
+    expect(expired.body.data.expired_holds).toBe(1);
+
+    const after = await testPool.query(
+      'SELECT available_units FROM inventory WHERE room_type_id = $1 AND date = $2',
+      [roomType.id, tomorrow]
+    );
+    expect(Number(after.rows[0].available_units)).toBe(2);
+
+    const holdStatus = await testPool.query(
+      'SELECT status FROM inventory_holds WHERE id = $1',
+      [holdId]
+    );
+    expect(holdStatus.rows[0].status).toBe('released');
+  });
 });

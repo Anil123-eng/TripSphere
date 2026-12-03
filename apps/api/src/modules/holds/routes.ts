@@ -205,4 +205,47 @@ router.delete(
   })
 );
 
+router.post(
+  '/expire',
+  authenticate,
+  asyncHandler(async (_req: AuthRequest, res) => {
+    const pool = getPool();
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      const expired = await client.query(
+        `SELECT id, traveler_id, room_type_id FROM inventory_holds
+         WHERE status = 'active' AND expires_at < now()
+         FOR UPDATE SKIP LOCKED`
+      );
+      let released = 0;
+      for (const hold of expired.rows) {
+        const lines = await client.query(
+          'SELECT date, units_locked FROM hold_inventory_lines WHERE hold_id = $1',
+          [hold.id]
+        );
+        for (const line of lines.rows) {
+          await client.query(
+            `UPDATE inventory SET available_units = available_units + $1, updated_at = now()
+             WHERE room_type_id = $2 AND date = $3`,
+            [line.units_locked, hold.room_type_id, line.date]
+          );
+        }
+        await client.query(
+          `UPDATE inventory_holds SET status = 'released', updated_at = now() WHERE id = $1`,
+          [hold.id]
+        );
+        released += 1;
+      }
+      await client.query('COMMIT');
+      res.json({ data: { expired_holds: expired.rows.length, inventory_released: released } });
+    } catch (err) {
+      await client.query('ROLLBACK').catch(() => {});
+      throw err;
+    } finally {
+      client.release();
+    }
+  })
+);
+
 export { router };

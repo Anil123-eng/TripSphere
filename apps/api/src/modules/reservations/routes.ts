@@ -199,20 +199,38 @@ router.get(
   asyncHandler(async (req: AuthRequest, res) => {
     const pool = getPool();
     const isStaff = req.user!.role === 'platform_administrator' || req.user!.role === 'booking_support_agent';
-    const params: unknown[] = [];
-    let where = '';
+    const page = Math.max(1, Number(req.query.page) || 1);
+    const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 20));
+    const offset = (page - 1) * limit;
+    const countParams: unknown[] = [];
+    let countWhere = '';
     if (!isStaff) {
-      where = 'WHERE traveler_id = $1';
-      params.push(req.user!.sub);
+      countWhere = 'WHERE traveler_id = $1';
+      countParams.push(req.user!.sub);
+    }
+    const countResult = await pool.query(
+      `SELECT count(*) FROM reservations ${countWhere}`,
+      countParams
+    );
+    const total = Number(countResult.rows[0].count);
+    const mainParams: unknown[] = [limit, offset];
+    let mainWhere = '';
+    if (!isStaff) {
+      mainWhere = 'WHERE traveler_id = $3';
+      mainParams.push(req.user!.sub);
     }
     const reservations = await pool.query(
       `SELECT id, booking_reference, property_id, room_type_id, check_in_date, check_out_date, guest_count,
               status, total_amount, currency, payment_status, confirmed_at, cancelled_at, created_at
-       FROM reservations ${where}
-       ORDER BY created_at DESC`,
-      params
+       FROM reservations ${mainWhere}
+       ORDER BY created_at DESC
+       LIMIT $1 OFFSET $2`,
+      mainParams
     );
-    res.json({ data: { reservations: reservations.rows } });
+    res.json({
+      data: { reservations: reservations.rows },
+      pagination: { page, limit, total, total_pages: Math.ceil(total / limit) }
+    });
   })
 );
 
