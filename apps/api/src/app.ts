@@ -2,7 +2,7 @@ import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
-import { errorHandler } from './middleware/error-handler.js';
+import openapiSpec from '../../openapi.json';
 import { requestIdMiddleware, getRequestId } from './middleware/request-id.js';
 import { authenticate, requireRole } from './middleware/auth.js';
 import { idempotencyMiddleware, captureIdempotentResponse } from './middleware/idempotency.js';
@@ -56,7 +56,7 @@ export function createApp() {
 
   // OpenAPI docs (served from static spec)
   app.get('/openapi.json', (_req, res) => {
-    res.type('application/json').send(require('../../openapi.json'));
+    res.type('application/json').send(openapiSpec);
   });
 
   app.use('/api/v1/auth', authRoutes.router);
