@@ -40,6 +40,8 @@
     "node_modules",
     ".next",
     "dist",
-    "playwright"
+    "playwright",
+    "playwright.config.ts",
+    "tests/e2e"
   ]
 }
