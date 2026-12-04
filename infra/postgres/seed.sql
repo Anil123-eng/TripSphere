@@ -51,16 +51,16 @@ BEGIN
     ON CONFLICT (name) DO NOTHING;
 
     INSERT INTO users (email, password_hash, role_id) VALUES
-        (:'traveler_email',  crypt('password', gen_salt('bf')), (SELECT id FROM roles WHERE name = 'traveler')),
-        (:'manager_email',   crypt('password', gen_salt('bf')), (SELECT id FROM roles WHERE name = 'property_manager')),
-        (:'support_email',   crypt('password', gen_salt('bf')), (SELECT id FROM roles WHERE name = 'booking_support_agent')),
-        (:'admin_email',     crypt('password', gen_salt('bf')), (SELECT id FROM roles WHERE name = 'platform_administrator'))
-    RETURNING id INTO r_traveler; -- only captures first; re-fetch below
+        ('traveler@example.com',  crypt('password', gen_salt('bf')), (SELECT id FROM roles WHERE name = 'traveler')),
+        ('manager@example.com',   crypt('password', gen_salt('bf')), (SELECT id FROM roles WHERE name = 'property_manager')),
+        ('support@example.com',   crypt('password', gen_salt('bf')), (SELECT id FROM roles WHERE name = 'booking_support_agent')),
+        ('admin@example.com',     crypt('password', gen_salt('bf')), (SELECT id FROM roles WHERE name = 'platform_administrator'));
 
-    SELECT id INTO r_traveler FROM users WHERE email = :'traveler_email';
-    SELECT id INTO r_manager  FROM users WHERE email = :'manager_email';
-    SELECT id INTO r_support  FROM users WHERE email = :'support_email';
-    SELECT id INTO r_admin    FROM users WHERE email = :'admin_email';
+
+    SELECT id INTO r_traveler FROM users WHERE email = 'traveler@example.com' LIMIT 1;
+    SELECT id INTO r_manager  FROM users WHERE email = 'manager@example.com' LIMIT 1;
+    SELECT id INTO r_support  FROM users WHERE email = 'support@example.com' LIMIT 1;
+    SELECT id INTO r_admin    FROM users WHERE email = 'admin@example.com' LIMIT 1;
 
     INSERT INTO user_profiles (user_id, first_name, last_name, phone) VALUES
         (r_traveler, 'Alex', 'Traveler', '+1-555-0101'),

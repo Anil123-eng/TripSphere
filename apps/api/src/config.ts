@@ -2,9 +2,9 @@ import { z } from 'zod';
 
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-  PORT: z.coerce.number().default(4000),
-  API_BASE_URL: z.string().url().default('http://localhost:4000'),
-  WEB_URL: z.string().url().default('http://localhost:3000'),
+  PORT: z.coerce.number().default(4008),
+  API_BASE_URL: z.string().url().default('http://localhost:4008'),
+  WEB_URL: z.string().url().default('http://localhost:3008'),
   PRICING_SERVICE_URL: z.string().url().default('http://localhost:8001'),
   SEARCH_SERVICE_URL: z.string().url().default('http://localhost:8002'),
   DATABASE_URL: z.string().min(1),
@@ -18,7 +18,7 @@ const envSchema = z.object({
   SESSION_COOKIE_NAME: z.string().default('trip_sess'),
   SESSION_COOKIE_SECURE: z.coerce.boolean().default(false),
   SESSION_COOKIE_SAME_SITE: z.enum(['lax', 'strict', 'none']).default('lax'),
-  PAYMENT_SANDBOX_BASE_URL: z.string().url().default('http://localhost:4000/api/v1/sandbox'),
+  PAYMENT_SANDBOX_BASE_URL: z.string().url().default('http://localhost:4008/api/v1/sandbox'),
   PAYMENT_SANDBOX_API_KEY: z.string().min(1).default('test_sk_replace_me'),
   PAYMENT_WEBHOOK_SECRET: z.string().min(1).default('whsec_replace_me'),
   SMTP_HOST: z.string().default('localhost'),

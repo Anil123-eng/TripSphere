@@ -4,7 +4,7 @@
   "description": "TripSphere frontend (Next.js App Router, React, TypeScript, Tailwind)",
   "version": "1.0.0",
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev -p 3008",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",

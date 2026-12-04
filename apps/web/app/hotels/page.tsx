@@ -7,7 +7,17 @@ import { useQuery } from '@tanstack/react-query';
 import { MapPin, DollarSign, Star, Filter, SortAsc, SortDesc, Building2 } from 'lucide-react';
 import { getJson } from '@/lib/client';
 
+import { Suspense } from 'react';
+
 export default function HotelsPage() {
+  return (
+    <Suspense fallback={<div className="text-center py-20 text-slate-500">Loading hotels…</div>}>
+      <HotelsPageContent />
+    </Suspense>
+  );
+}
+
+function HotelsPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -201,9 +211,13 @@ function HotelCard({ hotel }: { hotel: any }) {
       className="group block rounded-2xl border border-slate-200 bg-white overflow-hidden hover:shadow-lg transition"
     >
       <div className="relative h-48 bg-slate-200 overflow-hidden">
-        <div className="absolute inset-0 flex items-center justify-center text-slate-400 text-sm font-medium">
-          {hotel.name}
-        </div>
+        {hotel.cover_image_url ? (
+          <img src={hotel.cover_image_url} alt={hotel.name} className="w-full h-full object-cover" />
+        ) : (
+          <div className="absolute inset-0 flex items-center justify-center text-slate-400 text-sm font-medium">
+            {hotel.name}
+          </div>
+        )}
         <div className="absolute top-3 left-3 bg-white/90 backdrop-blur px-2 py-1 rounded text-xs font-semibold text-slate-700 shadow-sm">
           ${price}/night
         </div>

@@ -1,12 +1,12 @@
 {
   "info": {
     "name": "TripSphere API",
-    "description": "Postman collection for TripSphere Booking API (Express + PostgreSQL). Base URL: http://localhost:4000/api/v1",
+    "description": "Postman collection for TripSphere Booking API (Express + PostgreSQL). Base URL: http://localhost:4008/api/v1",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "version": "1.0.0"
   },
   "variable": [
-    { "key": "base_url", "value": "http://localhost:4000/api/v1" },
+    { "key": "base_url", "value": "http://localhost:4008/api/v1" },
     { "key": "access_token", "value": "" },
     { "key": "hold_id", "value": "" },
     { "key": "reservation_id", "value": "" },

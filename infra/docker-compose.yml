@@ -69,10 +69,10 @@ services:
       context: ..
       dockerfile: apps/api/Dockerfile
     ports:
-      - "4000:4000"
+      - "4008:4008"
     environment:
       - NODE_ENV=production
-      - PORT=4000
+      - PORT=4008
       - DATABASE_URL=postgresql://tripsphere:tripsphere_dev_password@postgres:5432/tripsphere
       - REDIS_URL=redis://redis:6379
       - JWT_ACCESS_SECRET=${JWT_ACCESS_SECRET:-dev-access-secret-do-not-use-in-production-32bytes}
@@ -82,7 +82,7 @@ services:
       - SESSION_COOKIE_SAME_SITE=lax
       - PRICING_SERVICE_URL=http://pricing:8001
       - SEARCH_SERVICE_URL=http://search:8002
-      - PAYMENT_SANDBOX_BASE_URL=http://api:4000/api/v1/sandbox
+      - PAYMENT_SANDBOX_BASE_URL=http://api:4008/api/v1/sandbox
       - PAYMENT_SANDBOX_API_KEY=test_sk_replace_me
       - PAYMENT_WEBHOOK_SECRET=whsec_replace_me
       - SMTP_HOST=mailhog
@@ -105,11 +105,11 @@ services:
       context: ..
       dockerfile: apps/web/Dockerfile
     ports:
-      - "3000:3000"
+      - "3008:3008"
     environment:
       - NODE_ENV=production
-      - API_BASE_URL=http://api:4000
-      - WEB_URL=http://localhost:3000
+      - API_BASE_URL=http://api:4008
+      - WEB_URL=http://localhost:3008
     depends_on:
       api:
         condition: service_healthy

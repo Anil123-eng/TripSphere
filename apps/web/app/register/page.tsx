@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useMutation } from '@tanstack/react-query';
 import { Mail, User, Phone, Lock, Eye, EyeOff } from 'lucide-react';
 import { postJson, ENDPOINTS } from '@/lib/client';

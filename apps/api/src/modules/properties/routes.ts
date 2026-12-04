@@ -74,7 +74,8 @@ router.get(
     const data = await pool.query(
       `SELECT p.id, p.manager_id, p.name, p.slug, p.description, p.address, p.city, p.country,
               p.country_code, p.latitude, p.longitude, p.check_in_time, p.check_out_time,
-              p.status, p.created_at, p.updated_at
+              p.status, p.created_at, p.updated_at,
+              (SELECT pi.image_url FROM property_images pi WHERE pi.property_id = p.id AND pi.is_cover = true LIMIT 1) AS cover_image_url
        FROM properties p ${where}
        ORDER BY p.created_at DESC
        LIMIT $${paramIdx} OFFSET $${paramIdx + 1}`,
@@ -109,7 +110,11 @@ router.get(
        ORDER BY name`,
       [propertyId]
     );
-    res.json({ data: { property: property.rows[0], room_types: roomTypes.rows } });
+    const images = await pool.query(
+      `SELECT id, image_url, alt_text, is_cover, display_order FROM property_images WHERE property_id = $1 ORDER BY display_order, created_at`,
+      [propertyId]
+    );
+    res.json({ data: { property: property.rows[0], room_types: roomTypes.rows, images: images.rows } });
   })
 );
 

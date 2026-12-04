@@ -1,14 +1,24 @@
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useMutation } from '@tanstack/react-query';
 import { Mail, Lock, Eye, EyeOff } from 'lucide-react';
 import { postJson, ENDPOINTS } from '@/lib/client';
+import { useAuth } from '@/contexts/AuthContext';
 
 export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="text-center py-20 text-slate-500">Loading…</div>}>
+      <LoginPageContent />
+    </Suspense>
+  );
+}
+
+function LoginPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
@@ -19,7 +29,14 @@ export default function LoginPage() {
     mutationFn: async () => {
       return postJson(ENDPOINTS.login, { email, password });
     },
-    onSuccess: () => router.push('/'),
+    onSuccess: (data: any) => {
+      // Backend wraps payload in { data: { user } }
+      const user = data?.data?.user ?? data?.user;
+      if (user) {
+        login({ user });
+      }
+      router.push('/');
+    },
     onError: (e: any) => setError(e?.body?.error?.message ?? 'Invalid email or password'),
   });
 

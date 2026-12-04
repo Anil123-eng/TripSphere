@@ -60,7 +60,7 @@ export function createApp() {
   });
 
   app.use('/api/v1/auth', authRoutes.router);
-  app.use('/api/v1/properties', authenticate, propertiesRoutes.router);
+  app.use('/api/v1/properties', propertiesRoutes.router);
   app.use('/api/v1/inventory', authenticate, inventoryRoutes.router);
   app.use('/api/v1/holds', authenticate, idempotencyMiddleware, captureIdempotentResponse, holdsRoutes.router);
   app.use('/api/v1/reservations', authenticate, idempotencyMiddleware, captureIdempotentResponse, reservationsRoutes.router);

@@ -1,4 +1,8 @@
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || '/api';
+const RAW_API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || '';
+// Strip leading/trailing slashes and a leading 'api' segment to prevent double /api/ prefix
+const API_BASE = RAW_API_BASE
+  .replace(/^\/+|\/+$/g, '')
+  .replace(/^api(\/|$)/i, '');
 
 const ENDPOINTS = {
   properties: `${API_BASE}/api/v1/properties`,

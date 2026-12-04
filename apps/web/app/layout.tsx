@@ -1,7 +1,9 @@
 'use client';
 
+import './globals.css';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Navbar } from '@/components/Navbar';
+import { AuthProvider } from '@/contexts/AuthContext';
 
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -21,10 +23,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body className="antialiased">
-        <QueryProvider>
-          <Navbar />
-          <main className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">{children}</main>
-        </QueryProvider>
+        <AuthProvider>
+          <QueryProvider>
+            <Navbar />
+            <main className="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">{children}</main>
+          </QueryProvider>
+        </AuthProvider>
       </body>
     </html>
   );

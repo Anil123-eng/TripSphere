@@ -3,8 +3,17 @@
 import { useEffect, useState } from 'react';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { getJson, postJson, delJson, ENDPOINTS } from '@/lib/client';
+import { AuthGuard } from '@/components/AuthGuard';
 
 export default function AccountPage() {
+  return (
+    <AuthGuard>
+      <AccountContent />
+    </AuthGuard>
+  );
+}
+
+function AccountContent() {
   const [reservations, setReservations] = useState<any[]>([]);
   const [holds, setHolds] = useState<any[]>([]);
 

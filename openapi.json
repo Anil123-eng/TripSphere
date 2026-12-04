@@ -11,7 +11,7 @@
   },
   "servers": [
     {
-      "url": "http://localhost:4000",
+      "url": "http://localhost:4008",
       "description": "Local development server"
     },
     {
