@@ -3,8 +3,14 @@ import { closePool } from './db/pool.js';
 import { logger } from './logger.js';
 import { getConfig } from './config.js';
 
+import { getPool } from './db/pool.js';
 const config = getConfig();
-
+try {
+  const pool = getPool();
+  const r = await pool.query(`SELECT current_database() AS db, current_schema() AS schema, current_user AS user, current_setting('search_path') AS search_path, to_regclass('public.properties') AS properties_regclass`);
+  const u = new URL(process.env.DATABASE_URL || '');
+  console.log('DB diagnostic:', { host: u.hostname, database: u.pathname.replace('/',''), ...r.rows[0] });
+} catch (e) { console.error('DB diagnostic error', e); }
 const app = createApp();
 
 const server = app.listen(config.PORT, () => {
