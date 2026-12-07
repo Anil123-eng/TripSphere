@@ -62,6 +62,7 @@ jobs:
         run: npm run lint --workspace=apps/api
 
       - name: Run API tests serially
+        working-directory: apps/api
         run: |
           for f in tests/*.test.ts; do
             echo "=== Running $f ==="

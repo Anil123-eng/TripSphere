@@ -1,5 +1,19 @@
 import { z } from 'zod';
 
+const isTest = process.env.NODE_ENV === 'test';
+
+const jwtSecretSchema = (() => {
+  const base = z.string().min(32);
+  if (isTest) return base.default('test-access-secret-do-not-use-in-production-32bytes-dev');
+  return base;
+})();
+
+const jwtRefreshSecretSchema = (() => {
+  const base = z.string().min(32);
+  if (isTest) return base.default('test-refresh-secret-do-not-use-in-production-32bytes-dev');
+  return base;
+})();
+
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().default(4008),
@@ -10,8 +24,8 @@ const envSchema = z.object({
   DATABASE_URL: z.string().min(1),
   PG_TEST_DATABASE: z.string().optional(),
   REDIS_URL: z.string().min(1).default('redis://localhost:6379'),
-  JWT_ACCESS_SECRET: z.string().min(32),
-  JWT_REFRESH_SECRET: z.string().min(32),
+  JWT_ACCESS_SECRET: jwtSecretSchema,
+  JWT_REFRESH_SECRET: jwtRefreshSecretSchema,
   JWT_ACCESS_TTL: z.string().default('15m'),
   JWT_REFRESH_TTL: z.string().default('7d'),
   BCRYPT_SALT_ROUNDS: z.coerce.number().default(12),
