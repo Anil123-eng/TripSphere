@@ -31,7 +31,21 @@ export function createApp() {
   app.set('trust proxy', 1);
 
   app.use(helmet({ crossOriginResourcePolicy: false }));
-  app.use(cors({ origin: config.WEB_URL, credentials: true }));
+
+  // config.WEB_URL is a normalized list of allowed origins (no trailing slashes).
+  const allowedOrigins = new Set(config.WEB_URL);
+  app.use(
+    cors({
+      origin(origin, callback) {
+        // Requests without an Origin header (same-origin, server-to-server,
+        // curl, health checks) are not subject to CORS.
+        if (!origin) return callback(null, true);
+        const normalizedOrigin = origin.replace(/\/+$/, '');
+        callback(null, allowedOrigins.has(normalizedOrigin));
+      },
+      credentials: true
+    })
+  );
   app.use(express.json({ limit: '1mb' }));
   app.use(cookieParser());
   app.use(requestIdMiddleware);

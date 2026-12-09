@@ -14,11 +14,28 @@ const jwtRefreshSecretSchema = (() => {
   return base;
 })();
 
+// Allowed browser origins for CORS. Accepts a comma-separated list and
+// normalizes each entry by trimming whitespace and removing trailing slashes,
+// because browsers send the Origin header without a trailing slash.
+const webOriginsSchema = z
+  .string()
+  .default('http://localhost:3008')
+  .transform((value) =>
+    value
+      .split(',')
+      .map((origin) => origin.trim().replace(/\/+$/, ''))
+      .filter(Boolean)
+  )
+  .refine(
+    (origins) => origins.length > 0 && origins.every((origin) => z.string().url().safeParse(origin).success),
+    { message: 'WEB_URL must be a valid URL or a comma-separated list of valid URLs' }
+  );
+
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().default(4008),
   API_BASE_URL: z.string().url().default('http://localhost:4008'),
-  WEB_URL: z.string().url().default('http://localhost:3008'),
+  WEB_URL: webOriginsSchema,
   PRICING_SERVICE_URL: z.string().url().default('http://localhost:8001'),
   SEARCH_SERVICE_URL: z.string().url().default('http://localhost:8002'),
   DATABASE_URL: z.string().min(1),
