@@ -30,7 +30,8 @@
     "docker:up": "docker compose -f infra/docker-compose.yml up -d",
     "docker:down": "docker compose -f infra/docker-compose.yml down",
     "db:migrate": "psql -v ON_ERROR_STOP=1 -f infra/postgres/migrations/001_initial.sql",
-    "db:seed": "psql -v ON_ERROR_STOP=1 -f infra/postgres/seed.sql"
+    "db:seed": "psql -v ON_ERROR_STOP=1 -f infra/postgres/seed.sql",
+    "db:seed:demo": "psql -v ON_ERROR_STOP=1 -f infra/postgres/seed-demo.sql"
   },
   "devDependencies": {
     "typescript": "^5.6.3",

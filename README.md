@@ -219,6 +219,23 @@ The local API base is configured separately:
 http://localhost:4008
 ```
 
+### 5. Seed Demo Data
+
+`infra/postgres/seed.sql` is a **development-only reset**: it deletes every row and recreates demo accounts (`traveler@example.com`, `manager@example.com`, …) with the password `password`. Never run it against a shared or production database.
+
+For deployed or otherwise non-empty databases use the non-destructive catalogue seed instead. It only adds the 9 demo hotels (room types, rate plans, cover images and 90 days of inventory), never deletes anything, and is safe to run repeatedly:
+
+```bash
+npm run db:seed:demo
+```
+
+It creates `demo-manager@tripsphere.local` with a random password so the account cannot be logged into. To take ownership of the demo listings, set a real password first:
+
+```sql
+UPDATE users SET password_hash = crypt('choose-a-real-password', gen_salt('bf'))
+WHERE email = 'demo-manager@tripsphere.local';
+```
+
 ---
 
 ## 🔎 Hotel Search Workflow

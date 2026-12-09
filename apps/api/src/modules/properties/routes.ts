@@ -75,7 +75,10 @@ router.get(
       `SELECT p.id, p.manager_id, p.name, p.slug, p.description, p.address, p.city, p.country,
               p.country_code, p.latitude, p.longitude, p.check_in_time, p.check_out_time,
               p.status, p.created_at, p.updated_at,
-              (SELECT pi.image_url FROM property_images pi WHERE pi.property_id = p.id AND pi.is_cover = true LIMIT 1) AS cover_image_url
+              (SELECT pi.image_url FROM property_images pi WHERE pi.property_id = p.id AND pi.is_cover = true LIMIT 1) AS cover_image_url,
+              (SELECT min(rp.base_price) FROM rate_plans rp
+                 JOIN room_types rt ON rt.id = rp.room_type_id
+                WHERE rt.property_id = p.id AND rt.status = 'active' AND rp.is_active = true) AS price_per_night
        FROM properties p ${where}
        ORDER BY p.created_at DESC
        LIMIT $${paramIdx} OFFSET $${paramIdx + 1}`,
@@ -104,10 +107,11 @@ router.get(
       throw new AppError('Property not found', 404, 'ERR_PROPERTY_NOT_FOUND');
     }
     const roomTypes = await pool.query(
-      `SELECT id, property_id, name, description, capacity, base_occupancy, max_occupancy,
-              total_units, amenities, status, created_at, updated_at
-       FROM room_types WHERE property_id = $1 AND status = 'active'
-       ORDER BY name`,
+      `SELECT rt.id, rt.property_id, rt.name, rt.description, rt.capacity, rt.base_occupancy, rt.max_occupancy,
+              rt.total_units, rt.amenities, rt.status, rt.created_at, rt.updated_at,
+              (SELECT min(rp.base_price) FROM rate_plans rp WHERE rp.room_type_id = rt.id AND rp.is_active = true) AS base_price
+       FROM room_types rt WHERE rt.property_id = $1 AND rt.status = 'active'
+       ORDER BY rt.name`,
       [propertyId]
     );
     const images = await pool.query(
@@ -192,10 +196,11 @@ router.get(
   '/:id/room-types',
   asyncHandler(async (req, res) => {
     const roomTypes = await getPool().query(
-      `SELECT id, property_id, name, description, capacity, base_occupancy, max_occupancy,
-              total_units, amenities, status, created_at, updated_at
-       FROM room_types WHERE property_id = $1
-       ORDER BY name`,
+      `SELECT rt.id, rt.property_id, rt.name, rt.description, rt.capacity, rt.base_occupancy, rt.max_occupancy,
+              rt.total_units, rt.amenities, rt.status, rt.created_at, rt.updated_at,
+              (SELECT min(rp.base_price) FROM rate_plans rp WHERE rp.room_type_id = rt.id AND rp.is_active = true) AS base_price
+       FROM room_types rt WHERE rt.property_id = $1
+       ORDER BY rt.name`,
       [req.params.id]
     );
     res.json({ data: { room_types: roomTypes.rows } });
