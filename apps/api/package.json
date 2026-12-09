@@ -18,7 +18,7 @@
     "test:watch": "vitest",
     "db:migrate": "psql $DATABASE_URL -v ON_ERROR_STOP=1 -f ../../infra/postgres/migrations/001_initial.sql",
     "db:seed": "psql $DATABASE_URL -v ON_ERROR_STOP=1 -f ../../infra/postgres/seed.sql",
-    "db:seed:demo": "psql $DATABASE_URL -v ON_ERROR_STOP=1 -f ../../infra/postgres/seed-demo.sql"
+    "db:seed:demo": "node ../../scripts/seed-demo.mjs"
   },
   "dependencies": {
     "axios": "^1.7.7",

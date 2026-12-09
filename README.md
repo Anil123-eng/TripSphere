@@ -225,8 +225,15 @@ http://localhost:4008
 
 For deployed or otherwise non-empty databases use the non-destructive catalogue seed instead. It only adds the 9 demo hotels (room types, rate plans, cover images and 90 days of inventory), never deletes anything, and is safe to run repeatedly:
 
-```bash
+```powershell
+$env:DATABASE_URL = "postgresql://user:password@host/database?sslmode=require"
 npm run db:seed:demo
+```
+
+The runner uses the `pg` client, so no `psql` install is required. With `psql` available you can also apply the file directly:
+
+```bash
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f infra/postgres/seed-demo.sql
 ```
 
 It creates `demo-manager@tripsphere.local` with a random password so the account cannot be logged into. To take ownership of the demo listings, set a real password first:
